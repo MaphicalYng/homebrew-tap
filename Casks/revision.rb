@@ -14,6 +14,12 @@ cask "revision" do
     depends_on macos: :ventura
 
     app "revision.app"
+
+    postflight_steps do
+      run "/usr/bin/xattr",
+          args: ["-dr", "com.apple.quarantine", "{{appdir}}/revision.app"],
+          writable_paths: ["{{appdir}}/revision.app"]
+    end
   end
   on_linux do
     sha256 "71b9c60d7f922d64f2bc6382bce5e15f875f5ece43a0b061ebe4878a3e4e5c4d"
@@ -38,9 +44,8 @@ cask "revision" do
 
   caveats do
     <<~EOS
-      revision is unsigned and not notarized. If macOS prevents it from opening
-      and you trust this release, remove its quarantine attribute with:
-        xattr -dr com.apple.quarantine "#{appdir}/revision.app"
+      revision is unsigned and not notarized. This cask removes the macOS
+      quarantine attribute after installation. Install only if you trust this release.
     EOS
   end
 end
